@@ -1,6 +1,7 @@
 # Render Blueprint: https://render.com/docs/blueprint-spec
 # DATABASE_URL (Neon) and SHOP_WHATSAPP come from the CommandeLivraisonLipaCentreGroup
-# environment group, which must exist in the Render dashboard.
+# environment group, which must exist in the Render dashboard. The order notifications'
+# CALLMEBOT_PHONE + CALLMEBOT_APIKEY and/or TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID go there too.
 services:
   - type: web
     name: papeterie-api

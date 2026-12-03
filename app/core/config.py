@@ -23,6 +23,13 @@ class Settings(BaseSettings):
     # First administrator, created on startup when both are set and no admin exists yet.
     admin_email: str | None = None
     admin_password: SecretStr | None = None
+    # New-order notifications to the shop (app/services/notifier.py); each channel is off until set.
+    # WhatsApp through CallMeBot: the shop's number (international, e.g. 2376XXXXXXXX) and its key.
+    callmebot_phone: str | None = None
+    callmebot_apikey: SecretStr | None = None
+    # Telegram: the bot's token (from @BotFather) and the chat that receives the messages.
+    telegram_bot_token: SecretStr | None = None
+    telegram_chat_id: str | None = None
 
     @property
     def async_database_url(self) -> str:

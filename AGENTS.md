@@ -39,6 +39,10 @@ Layered, one direction only: `routers/` → `services/` → `models/` + `schemas
   and computes the total in one transaction; `to_order_read` attaches `whatsapp_url`.
 - `app/routers/` — thin HTTP layer; converts ORM models to `*Read` schemas.
 - `app/utils/whatsapp.py` — builds the `wa.me` deep link from `SHOP_WHATSAPP`.
+- `app/services/notifier.py` — after `POST /orders/submit` (FastAPI `BackgroundTasks`), sends the
+  order to the shop by WhatsApp (CallMeBot: `CALLMEBOT_PHONE`, `CALLMEBOT_APIKEY`) and/or Telegram
+  (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`); each channel is off until its variables are set, and a
+  failure is only logged (never with the key), so the order is never lost.
 
 ## Auth
 

@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
 
 from app.core.deps import (
     CurrentUserDep,
@@ -22,6 +22,7 @@ from app.schemas.order import (
     OrderStatusUpdate,
     OrderSubmit,
 )
+from app.services.notifier import notify_new_order
 from app.services.order_service import to_order_admin_read, to_order_read
 
 router = APIRouter()
@@ -38,7 +39,10 @@ STAFF = [Depends(require_staff)]
 
 @router.post("/submit", response_model=OrderRead, status_code=status.HTTP_201_CREATED)
 async def submit_order(
-    data: OrderSubmit, service: OrderServiceDep, user: OptionalUserDep
+    data: OrderSubmit,
+    service: OrderServiceDep,
+    user: OptionalUserDep,
+    background: BackgroundTasks,
 ) -> OrderRead:
     """Public: the site records each order or quote request here before the customer sends it
     by WhatsApp or e-mail. No stock is taken; a site-wide limit keeps scripts from flooding it.
@@ -48,6 +52,8 @@ async def submit_order(
         raise TooManyOrdersError()
     order_throttle.record_failure(ALL)
     order, code = await service.submit(data, user.id if user else None)
+    # The shop hears of it (WhatsApp/Telegram, if configured) after the customer has the answer
+    background.add_task(notify_new_order, order)
     read = to_order_read(order)
     read.claim_code = code
     return read
