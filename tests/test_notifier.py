@@ -67,10 +67,16 @@ async def test_quote_says_so(anon_client: AsyncClient, channels) -> None:
 
 
 async def test_failed_notification_keeps_the_order(
-    anon_client: AsyncClient, channels, caplog: pytest.LogCaptureFixture
+    anon_client: AsyncClient,
+    channels,
+    caplog: pytest.LogCaptureFixture,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     sent, status = channels
     status["code"] = 500
+    # On the PostgreSQL job, Alembic's fileConfig (migrate.main in conftest) disables loggers
+    # created before it, this one included
+    monkeypatch.setattr(notifier.logger, "disabled", False)
     response = await anon_client.post("/orders/submit", json={**SUBMIT, "kind": "quote"})
     assert response.status_code == 201
     # One channel failing does not stop the other
